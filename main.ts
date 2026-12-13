@@ -18,15 +18,10 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
-function copyTree(name: string): void {
-  const from = join(repoRoot, name);
-  const to = join(outputDir, name);
-  mkdirSync(to, { recursive: true });
-  if (existsSync(from)) cpSync(from, to, { recursive: true });
-}
-
-mkdirSync(outputDir, { recursive: true });
-copyTree("game");
-copyTree("screenshots");
+mkdirSync(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", { recursive: true });
+mkdirSync(join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "game"), { recursive: true });
+if (existsSync(join(repoRoot, "game"))) cpSync(join(repoRoot, "game"), join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "game"), { recursive: true });
+mkdirSync(join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "screenshots"), { recursive: true });
+if (existsSync(join(repoRoot, "screenshots"))) cpSync(join(repoRoot, "screenshots"), join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "screenshots"), { recursive: true });
 writeFileSync(join(outputDir, "dossier.json"), buildDossier(outputDir, caps));
 console.log("Auction of Echoes: game/, screenshots/ and dossier.json written.");
